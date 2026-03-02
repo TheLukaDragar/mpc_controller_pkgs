@@ -85,14 +85,15 @@ MpcController::MpcController(const rclcpp::NodeOptions &options)
       this->create_publisher<nav_msgs::msg::Path>("~/mpc_trajectory", qos);
 
   // Timer for the MPC outer loop
-  mpc_timer_ = this->create_wall_timer(
+  // Use create_timer (not create_wall_timer) so it respects use_sim_time
+  mpc_timer_ = this->create_timer(
       std::chrono::milliseconds(static_cast<int>(1000.0 / control_freq_)),
       std::bind(&MpcController::mpcControlLoop, this));
 
   // If using TORQUE controller with INDI, start the high-frequency INDI inner
   // loop
   if (controller_type_ == "TORQUE" && indi_enabled_) {
-    indi_timer_ = this->create_wall_timer(
+    indi_timer_ = this->create_timer(
         std::chrono::milliseconds(static_cast<int>(1000.0 / indi_freq_)),
         std::bind(&MpcController::indiControlLoop, this));
     RCLCPP_INFO(this->get_logger(), "INDI loop started at %.1f Hz", indi_freq_);
